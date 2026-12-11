@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Easy Reader</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="content-highlight.css">
+  <script type="module" src="reader.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Easy Reader</h1>
+      <div class="actions">
+        <button type="button" id="open-pdf">Open PDF</button>
+        <button type="button" id="edit-text" hidden>Edit text</button>
+      </div>
+      <input type="file" id="pdf-file" accept=".pdf,application/pdf" hidden>
+    </header>
+    <p id="source-status" role="status" hidden></p>
+    <div id="playback"></div>
+    <label for="editor" id="editor-label">Text to read</label>
+    <textarea id="editor" placeholder="Paste text here or drop a PDF anywhere on this page." spellcheck="false"></textarea>
+    <article id="reading-text" aria-label="Text to read" hidden></article>
+  </main>
+</body>
+</html>
