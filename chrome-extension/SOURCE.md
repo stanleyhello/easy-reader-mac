@@ -14,3 +14,5 @@ npm test
 The build writes the unpacked extension to `dist/`. The asset script pins and verifies the model and voice files. The lockfile pins the exact JavaScript dependency releases.
 
 The phonemizer package is built from [Phonemizer.js at commit 6835144](https://github.com/xenova/phonemizer.js/tree/6835144b7ee9043129222549c1ed2f6a27216278). It incorporates the [eSpeak NG project](https://github.com/espeak-ng/espeak-ng). The extension includes the eSpeak NG license notices.
+
+[Easy Reader privacy policy](https://github.com/stanleyhello/easy-reader-mac/blob/main/chrome-extension-privacy.md)
