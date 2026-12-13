@@ -10,3 +10,5 @@ The extension build includes license texts and notices under `licenses/`.
 - [PDF.js 5.4.449](https://github.com/mozilla/pdf.js/tree/v5.4.449), Apache-2.0. Font, CMap and decoder notices are included with the PDF.js assets.
 - [Tesseract.js 6.0.1](https://github.com/naptha/tesseract.js/tree/v6.0.1), the [Tesseract.js WebAssembly core](https://github.com/naptha/tesseract.js-core), and [English trained data](https://github.com/tesseract-ocr/tessdata_best), Apache-2.0.
 - [Wasm Feature Detect](https://github.com/GoogleChromeLabs/wasm-feature-detect), Apache-2.0.
+
+The extension builds the Tesseract worker with local loaders for the packaged OCR core and English data. It bundles the browser Buffer implementation used by Tesseract.js, along with its base64-js and ieee754 dependencies. It removes the Transformers.js CDN default for loading ONNX Runtime.

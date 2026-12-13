@@ -2,7 +2,7 @@
 
 ## Install
 
-1. Unzip **Easy Reader Chrome 1.1.0.zip** if you downloaded the archive.
+1. Unzip the Easy Reader Chrome archive if you downloaded it.
 2. Open `chrome://extensions` in desktop Chrome 140 or newer and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the **Easy Reader Chrome** folder, which contains `manifest.json`. From a source build, select `chrome-extension/dist`.
 4. Open Chrome’s Extensions menu and pin **Easy Reader** to the toolbar.

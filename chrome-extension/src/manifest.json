@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Easy Reader",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Read articles, PDFs, and pasted text aloud with offline Kokoro voices.",
   "minimum_chrome_version": "140",
   "permissions": ["activeTab", "scripting", "offscreen", "storage", "contextMenus"],

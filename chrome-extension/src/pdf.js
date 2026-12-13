@@ -7,10 +7,6 @@ pdfjs.GlobalWorkerOptions.workerSrc = asset("vendor/pdf/pdf.worker.min.mjs");
 
 async function makeOCR(report) {
   return createWorker("eng", 1, {
-    workerPath: asset("vendor/ocr/worker.min.js"),
-    corePath: asset("vendor/ocr/core"),
-    langPath: asset("vendor/ocr/data"),
-    workerBlobURL: false,
     cacheMethod: "none",
     logger(message) {
       if (message.status === "recognizing text") report(Math.round(message.progress * 100));

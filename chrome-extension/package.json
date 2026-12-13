@@ -1,6 +1,6 @@
 {
   "name": "easy-reader-chrome",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -20,6 +20,7 @@
     "tesseract.js": "6.0.1"
   },
   "devDependencies": {
+    "buffer": "6.0.3",
     "esbuild": "0.28.2"
   }
 }

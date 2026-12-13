@@ -1,7 +1,8 @@
 import { build } from "esbuild";
-import { cp, mkdir, readFile, rm } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { modelFiles, models, root, verifyAssets } from "./assets.mjs";
+import { localRuntimes, ocrCores, ocrWorker } from "./packaged-runtimes.mjs";
 
 await verifyAssets();
 const dist = join(root, "dist");
@@ -47,21 +48,24 @@ const localKokoroVoices = {
 };
 
 const wasm = "ort-wasm-simd-threaded.jsep";
-const ocrCore = ["tesseract-core-simd-lstm.wasm.js", "tesseract-core-lstm.wasm.js"];
 const licenses = [
   ["@huggingface/transformers/LICENSE", "Transformers.txt"],
   ["@mozilla/readability/LICENSE.md", "Readability.txt"],
+  ["base64-js/LICENSE", "Base64-JS.txt"],
+  ["bmp-js/LICENSE", "BMP-JS.txt"],
+  ["buffer/LICENSE", "Buffer.txt"],
+  ["ieee754/LICENSE", "IEEE754.txt"],
   ["kokoro-js/LICENSE", "Kokoro-JS.txt"],
   ["pdfjs-dist/LICENSE", "PDF.js.txt"],
   ["phonemizer/LICENSE", "Phonemizer.txt"],
   ["tesseract.js/LICENSE.md", "Tesseract.js.txt"],
   ["tesseract.js-core/LICENSE", "Tesseract-Core.txt"],
   ["wasm-feature-detect/LICENSE", "WASM-Feature-Detect.txt"],
+  ["zlibjs/LICENSE", "Zlib.js.txt"],
 ];
 
 const options = {
   absWorkingDir: root,
-  outdir: dist,
   bundle: true,
   platform: "browser",
   target: "chrome140",
@@ -70,13 +74,23 @@ const options = {
 };
 
 await Promise.all([
-  build({ ...options, format: "iife", entryPoints: ["src/background.js", "src/article.js"] }),
+  build({ ...options, outdir: dist, format: "iife", entryPoints: ["src/background.js", "src/article.js"] }),
   build({
     ...options,
+    outdir: dist,
     format: "esm",
     splitting: true,
     entryPoints: ["src/offscreen.js", "src/reader.js", "src/tts.worker.js"],
-    plugins: [localKokoroVoices],
+    plugins: [localKokoroVoices, localRuntimes],
+  }),
+  build({
+    ...options,
+    entryPoints: ["node_modules/tesseract.js/src/worker-script/browser/index.js"],
+    outfile: join(dist, ocrWorker),
+    format: "iife",
+    define: { global: "globalThis" },
+    inject: ["scripts/buffer-shim.mjs"],
+    plugins: [localRuntimes],
   }),
   ...["manifest.json", "offscreen.html", "reader.html", "reader.css", "content-highlight.css", "icons"]
     .map((path) => copy(join(root, "src", path), path)),
@@ -85,8 +99,7 @@ await Promise.all([
     copyPackage(`@huggingface/transformers/dist/${wasm}.${extension}`, `vendor/onnx/${wasm}.${extension}`)),
   ...["cmaps", "standard_fonts", "iccs", "wasm"].map((path) => copyPackage(`pdfjs-dist/${path}`, `vendor/pdf/${path}`)),
   copyPackage("pdfjs-dist/build/pdf.worker.min.mjs", "vendor/pdf/pdf.worker.min.mjs"),
-  copyPackage("tesseract.js/dist/worker.min.js", "vendor/ocr/worker.min.js"),
-  ...ocrCore.map((file) => copyPackage(`tesseract.js-core/${file}`, `vendor/ocr/core/${file}`)),
+  ...ocrCores.map((file) => copyPackage(`tesseract.js-core/${file}`, `vendor/ocr/core/${file}`)),
   copyPackage("@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz", "vendor/ocr/data/eng.traineddata.gz"),
   ...licenses.map(([source, destination]) => copyPackage(source, `licenses/${destination}`)),
   ...["Kokoro.txt", "ONNX-Runtime-LICENSE.txt", "ONNX-Runtime-ThirdPartyNotices.txt", "eSpeak-NG-COPYING.txt",
@@ -96,4 +109,13 @@ await Promise.all([
   copy(join(root, "THIRD-PARTY.md"), "THIRD-PARTY.md"),
   copy(join(root, "README.md"), "README.md"),
 ]);
+
+// The runtime bundles must be readable by Chrome Web Store reviewers as packaged code.
+const runtimeCDN = /https?:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)\b/i;
+const scripts = (await readdir(dist, { recursive: true })).filter((file) => /\.(?:m?js|html)$/.test(file));
+for (const file of scripts) {
+  if (runtimeCDN.test(await readFile(join(dist, file), "utf8"))) {
+    throw new Error(`Packaged runtime ${file} still contains a CDN URL.`);
+  }
+}
 console.log(`Built ${dist}`);
